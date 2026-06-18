@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calisthenics Program — Week A & B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ──────────────────────────────────────────────── */
+    :root {
+      --bg:        #0d0d14;
+      --surface:   #14141f;
+      --card:      #1a1a2a;
+      --border:    #2a2a3d;
+      --accent:    #7c3aed;
+      --accent2:   #a855f7;
+      --glow:      rgba(124,58,237,0.35);
+      --green:     #22c55e;
+      --yellow:    #f59e0b;
+      --red:       #ef4444;
+      --text:      #f1f0f8;
+      --muted:     #8b8aaa;
+      --tag-skill: #1e3a5f;
+      --tag-skill-t: #60a5fa;
+      --tag-str:   #1a3320;
+      --tag-str-t: #4ade80;
+      --tag-core:  #3d2a00;
+      --tag-core-t:#fbbf24;
+      --tag-other: #2d1a3d;
+      --tag-other-t:#c084fc;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ───────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    /* ── SCREENS ─────────────────────────────────────────────── */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ══════════════════════════════════════════════════════════
+       HOME SCREEN
+    ══════════════════════════════════════════════════════════ */
+    #home-screen {
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.18) 0%, transparent 70%),
+        var(--bg);
+    }
+
+    .home-hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+      position: relative;
+    }
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--accent2);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 10vw, 88px);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 14px;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+    }
+
+    /* week sections */
+    .weeks-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+      width: 100%;
+    }
+    .week-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .week-label span { color: var(--accent2); }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .day-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--glow) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .day-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 30px var(--glow); }
+    .day-card:hover::before { opacity: 1; }
+    .day-card:active { transform: translateY(0); }
+
+    .day-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--accent2);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .day-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .day-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .day-meta-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 9px;
+      font-size: 11px;
+    }
+    .day-progress-bar {
+      margin-top: 12px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .day-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .day-done-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       WORKOUT SCREEN
+    ══════════════════════════════════════════════════════════ */
+    #workout-screen {
+      background:
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(124,58,237,0.12) 0%, transparent 60%),
+        var(--bg);
+    }
+
+    .workout-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .back-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 6px 12px;
+      transition: border-color 0.2s, color 0.2s;
+      line-height: 1;
+    }
+    .back-btn:hover { border-color: var(--accent2); color: var(--text); }
+
+    .workout-header-info { flex: 1; min-width: 0; }
+    .workout-header-day {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--accent2);
+      text-transform: uppercase;
+    }
+    .workout-header-title {
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .workout-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .workout-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .workout-bar {
+      width: 80px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .workout-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width 0.4s;
+    }
+
+    /* main exercise card */
+    .exercise-main {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 20px 100px;
+      width: 100%;
+    }
+
+    .exercise-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 72px;
+      line-height: 1;
+      color: var(--border);
+      margin-top: -20px;
+      user-select: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .exercise-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(32px, 7vw, 52px);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      margin-top: -10px;
+      margin-bottom: 16px;
+    }
+
+    .exercise-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .tag.skill    { background: var(--tag-skill);  color: var(--tag-skill-t); }
+    .tag.strength { background: var(--tag-str);    color: var(--tag-str-t); }
+    .tag.core     { background: var(--tag-core);   color: var(--tag-core-t); }
+    .tag.other    { background: var(--tag-other);  color: var(--tag-other-t); }
+
+    /* stats row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--accent2);
+    }
+
+    /* manual log */
+    .log-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .log-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .log-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .log-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .log-field label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .log-field input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .log-field input:focus { border-color: var(--accent2); }
+    .log-sets-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .log-set-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent2);
+    }
+
+    /* notes */
+    .notes-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+    }
+    .notes-box-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .notes-box-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* action buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 14px 20px;
+      transition: opacity 0.15s, transform 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 4px 20px var(--glow);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--accent2); }
+    .btn-add-set {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent2);
+      width: 100%;
+      padding: 10px;
+      font-size: 13px;
+    }
+    .btn-complete {
+      grid-column: 1 / -1;
+      padding: 16px;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       SUMMARY SCREEN
+    ══════════════════════════════════════════════════════════ */
+    #summary-screen {
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(124,58,237,0.2) 0%, transparent 70%),
+        var(--bg);
+    }
+
+    .summary-wrap {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 50px 20px 60px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .summary-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .summary-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 9vw, 70px);
+      letter-spacing: 0.03em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .summary-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .summary-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 14px;
+    }
+    .summary-stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 40px;
+      line-height: 1;
+      color: var(--accent2);
+      display: block;
+    }
+    .summary-stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    .summary-exercise-list {
+      text-align: left;
+      margin-bottom: 36px;
+    }
+    .summary-ex-title {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .summary-ex-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+    .summary-ex-status {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .status-done    { background: rgba(34,197,94,0.2);  color: var(--green); }
+    .status-skipped { background: rgba(245,158,11,0.2); color: var(--yellow); }
+    .status-pending { background: rgba(139,138,170,0.2); color: var(--muted); }
+    .summary-ex-name {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .summary-ex-log {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .progress-ring-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+    .progress-ring-wrap svg { overflow: visible; }
+    .ring-bg    { fill: none; stroke: var(--border); stroke-width: 8; }
+    .ring-fill  { fill: none; stroke-width: 8; stroke-linecap: round;
+                  transform: rotate(-90deg); transform-origin: 50% 50%;
+                  transition: stroke-dashoffset 1s ease;
+                  stroke: url(#ringGrad); }
+    .ring-text-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      fill: var(--text);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .ring-text-label {
+      font-size: 11px;
+      fill: var(--muted);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* ── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .stats-row     { grid-template-columns: 1fr 1fr; }
+      .stats-row .stat-card:last-child { grid-column: 1 / -1; }
+      .summary-stats { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── ANIMATIONS ─────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fadeup { animation: fadeUp 0.35s ease forwards; }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 var(--glow); }
+      50%       { box-shadow: 0 0 0 10px transparent; }
+    }
+    .btn-primary { animation: pulse-glow 2.5s infinite; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     HOME SCREEN
+═══════════════════════════════════════════════════════ -->
+<div id="home-screen" class="screen active">
+
+  <div class="home-hero">
+    <p class="hero-eyebrow">2-Week Rotating Program</p>
+    <h1 class="hero-title">CALISTHENICS<br>STRENGTH</h1>
+    <p class="hero-sub">Select a day to begin your workout</p>
+  </div>
+
+  <div class="weeks-container">
+    <div class="week-label">WEEK <span>A</span></div>
+    <div class="days-grid" id="week-a-grid"></div>
+
+    <div class="week-label">WEEK <span>B</span></div>
+    <div class="days-grid" id="week-b-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     WORKOUT SCREEN
+═══════════════════════════════════════════════════════ -->
+<div id="workout-screen" class="screen">
+
+  <div class="workout-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="workout-header-info">
+      <div class="workout-header-day" id="wh-day"></div>
+      <div class="workout-header-title" id="wh-title"></div>
+    </div>
+    <div class="workout-progress-wrap">
+      <span class="workout-counter" id="wh-counter"></span>
+      <div class="workout-bar"><div class="workout-bar-fill" id="wh-bar"></div></div>
+    </div>
+  </div>
+
+  <div class="exercise-main">
+    <div class="exercise-number" id="ex-number"></div>
+    <div class="exercise-name" id="ex-name"></div>
+
+    <div class="exercise-tags" id="ex-tags"></div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Sets × Reps</div>
+        <div class="stat-value" id="ex-sets"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Failure / RIR</div>
+        <div class="stat-value" id="ex-rir" style="font-size:13px;line-height:1.3;padding-top:2px"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Category</div>
+        <div class="stat-value" id="ex-note" style="font-size:13px;line-height:1.3;padding-top:2px"></div>
+      </div>
+    </div>
+
+    <!-- Manual Log -->
+    <div class="log-section">
+      <div class="log-title">Log Your Sets</div>
+      <div class="log-inputs">
+        <div class="log-field">
+          <label>Sets Done</label>
+          <input type="number" id="inp-sets" placeholder="3" min="0" max="20" />
+        </div>
+        <div class="log-field">
+          <label>Reps / Duration</label>
+          <input type="text" id="inp-reps" placeholder="12" />
+        </div>
+      </div>
+      <button class="btn btn-add-set" onclick="addSetLog()">+ Add Set to Log</button>
+      <div class="log-sets-list" id="sets-log" style="margin-top:10px"></div>
+    </div>
+
+    <div class="notes-box" id="notes-box" style="display:none">
+      <div class="notes-box-label">Tip</div>
+      <div class="notes-box-text" id="notes-text"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="skipExercise()">⏭ Skip</button>
+      <button class="btn btn-secondary" onclick="showAlternative()">🔄 Alternative</button>
+      <button class="btn btn-primary btn-complete" onclick="completeExercise()">✓ Mark Complete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SUMMARY SCREEN
+═══════════════════════════════════════════════════════ -->
+<div id="summary-screen" class="screen">
+  <div class="summary-wrap">
+    <span class="summary-icon">🏆</span>
+    <div class="summary-title">WORKOUT<br>COMPLETE</div>
+    <div class="summary-subtitle" id="sum-subtitle"></div>
+
+    <div class="progress-ring-wrap">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#a855f7"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="70" cy="70" r="58"/>
+        <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="58"
+          stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+        <text class="ring-text-num" id="ring-pct" x="70" y="63">0%</text>
+        <text class="ring-text-label" x="70" y="84">completed</text>
+      </svg>
+    </div>
+
+    <div class="summary-stats">
+      <div class="summary-stat">
+        <span class="summary-stat-num" id="sum-done">0</span>
+        <div class="summary-stat-label">Done</div>
+      </div>
+      <div class="summary-stat">
+        <span class="summary-stat-num" id="sum-skipped">0</span>
+        <div class="summary-stat-label">Skipped</div>
+      </div>
+      <div class="summary-stat">
+        <span class="summary-stat-num" id="sum-total">0</span>
+        <div class="summary-stat-label">Total</div>
+      </div>
+    </div>
+
+    <div class="summary-exercise-list">
+      <div class="summary-ex-title">Exercise Breakdown</div>
+      <div id="sum-list"></div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;padding:16px;font-size:16px" onclick="goHome()">
+      ← Back to Home
+    </button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════════════════
+const ALTERNATIVES = {
+  'Weighted Pullups': 'Assisted Pullups with band',
+  'Weighted Dips': 'Parallel Bar Dips (bodyweight)',
+  'Band Assisted Muscle-Up': 'Jumping Muscle-Up',
+  'Incline Bench Press': 'Pushup Variations',
+  'Romanian Deadlift': 'Good Mornings',
+  'Smith Machine Squat': 'Goblet Squat',
+  'Leg Press': 'Bulgarian Split Squat',
+  'Lat Pulldown': 'Resistance Band Pulldown',
+  'Cable Row': 'Dumbbell Row',
+  'Preacher Curl': 'Dumbbell Curl',
+  'Hamstring Curl': 'Nordic Curl Negatives',
+  'Leg Extension': 'Wall Sit',
+  'Rope Pushdown': 'Diamond Pushups',
+  'Overhead Tricep Extension': 'Skull Crushers',
+  'Face Pull': 'Band Pull Apart',
+  'Lateral Raise': 'Cable Lateral Raise',
+  'Chest Fly': 'Dumbbell Fly',
+  'Cable Fly': 'Pushup + Fly',
+};
+
+const TIPS = {
+  'Scapular Pullups': 'Focus on retracting and depressing scapula before initiating pull.',
+  'Weighted Pullups': 'Dead hang at bottom, full lock-out at top. Control the descent.',
+  'Band Assisted Muscle-Up': 'Drive elbows back hard at the top. Think of it as a high-row transitioning to a dip.',
+  'Wall Handstand': 'Keep core tight, push floor away, eyes between hands.',
+  'Planche Lean': 'Lean forward progressively; wrists at hip level, arms locked.',
+  'German Hang': 'Enter slowly. Bicep health is paramount here.',
+  'Skin The Cat': 'Control the entire range. Go to your end range gradually.',
+  'Assisted Pistol Squat': 'Keep heel down, knee out, chest up. Descend slowly.',
+  'Romanian Deadlift': 'Hinge at hips, soft knee, bar close to legs. Stretch hamstrings.',
+  'Hollow Hold': 'Lower back pressed to floor. Arms and legs as low as you can go without lifting back.',
+  'L-Sit Hold': 'Depress scapula, straight arms, compress hip flexors.',
+  'Tuck Front Lever Hold': 'Round your back, pull with lats, hold compression.',
+  'Human Flag Support Hold': 'Bottom arm pushes, top arm pulls. Straight body.',
+};
+
+// ── PROGRAM DATA ──────────────────────────────────────────────────────────────
+const PROGRAM = {
+  'A': [
+    {
+      day: 'Monday', label: 'Muscle-Up · Heavy Pull',
+      exercises: [
+        { name:'Scapular Pullups',         sets:'3x8',       rir:'No Failure',      note:'Skill' },
+        { name:'Weighted Pullups',          sets:'3xMax',     rir:'1–2 RIR',         note:'Strength' },
+        { name:'Band Assisted Muscle-Up',   sets:'3x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Chest-to-Bar Pullups',      sets:'3x3-5',     rir:'No Failure',      note:'Skill' },
+        { name:'Box Transition Drill',      sets:'3x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Lat Pulldown',              sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Chest Supported Row',       sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Preacher Curl',             sets:'3x10-12',   rir:'Last Set Failure', note:'Biceps' },
+        { name:'Hollow Hold',               sets:'3x25 sec',  rir:'No Failure',      note:'Core' },
+      ]
+    },
+    {
+      day: 'Tuesday', label: 'Handstand + Planche',
+      exercises: [
+        { name:'Wall Handstand',            sets:'3x30-45 sec', rir:'No Failure',    note:'Skill' },
+        { name:'Freestanding Attempts',     sets:'10 min',      rir:'No Failure',    note:'Skill' },
+        { name:'Scapular Pushups',          sets:'3x10',        rir:'No Failure',    note:'Skill' },
+        { name:'Planche Lean',              sets:'3x20 sec',    rir:'No Failure',    note:'Skill' },
+        { name:'Assisted Tuck Planche Hold',sets:'3x10 sec',    rir:'No Failure',    note:'Skill' },
+        { name:'Wall Side Walks',           sets:'3 rounds',    rir:'Controlled',    note:'Skill' },
+        { name:'Dumbbell Shoulder Press',   sets:'2x8-12',      rir:'1–2 RIR',       note:'Strength' },
+        { name:'Lateral Raise',             sets:'3x12-15',     rir:'Last Set Failure', note:'Shoulder' },
+        { name:'Plank',                     sets:'3x45 sec',    rir:'No Failure',    note:'Core' },
+      ]
+    },
+    {
+      day: 'Wednesday', label: 'Legs + L-Sit',
+      exercises: [
+        { name:'Assisted Pistol Squat',     sets:'3x5/leg',   rir:'No Failure',      note:'Skill' },
+        { name:'Archer Squat',              sets:'3x8/leg',   rir:'No Failure',      note:'Skill' },
+        { name:'Assisted Sissy Squat',      sets:'3x10',      rir:'Controlled',      note:'Skill' },
+        { name:'L-Sit Hold',                sets:'3x10 sec',  rir:'No Failure',      note:'Core' },
+        { name:'Smith Machine Squat',       sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Romanian Deadlift',         sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Hamstring Curl',            sets:'3x10-15',   rir:'Last Set Failure', note:'Hamstring' },
+        { name:'Calf Raises',               sets:'2x75+',     rir:'Burn',            note:'Calves' },
+      ]
+    },
+    {
+      day: 'Thursday', label: 'Back Lever + Pull',
+      exercises: [
+        { name:'German Hang',               sets:'3x25 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Skin The Cat',              sets:'3x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Advanced Tuck Back Lever',  sets:'3 attempts',rir:'No Failure',      note:'Skill' },
+        { name:'Explosive Pullups',         sets:'2x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Lat Pulldown',              sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Cable Row',                 sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Face Pull',                 sets:'3x12-15',   rir:'Last Set Failure', note:'Rear Delt' },
+        { name:'Rear Delt Fly',             sets:'3x12-15',   rir:'Last Set Failure', note:'Shoulder' },
+        { name:'Cable Curl (Lengthened)',    sets:'3x10-12',   rir:'Last Set Failure', note:'Biceps' },
+        { name:'Reverse Crunch',            sets:'3x15',      rir:'No Failure',      note:'Core' },
+        { name:'Plank',                     sets:'3x60 sec',  rir:'No Failure',      note:'Core' },
+      ]
+    },
+    {
+      day: 'Friday', label: 'Push Strength',
+      exercises: [
+        { name:'Weighted Dips',             sets:'3xMax',     rir:'1–2 RIR',         note:'Strength' },
+        { name:'Incline Bench Press',       sets:'3x8-12',    rir:'1–2 RIR',         note:'Chest' },
+        { name:'Dumbbell Shoulder Press',   sets:'3x8-12',    rir:'1–2 RIR',         note:'Shoulder' },
+        { name:'Chest Fly',                 sets:'3x12-15',   rir:'Last Set Failure', note:'Chest' },
+        { name:'Weighted Pushups',          sets:'3x8-10',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Rope Pushdown',             sets:'3x10-12',   rir:'Last Set Failure', note:'Triceps' },
+        { name:'Crunches',                  sets:'3x20',      rir:'No Failure',      note:'Core' },
+      ]
+    },
+    {
+      day: 'Saturday', label: 'Front Lever + Human Flag',
+      exercises: [
+        { name:'Tuck Front Lever Hold',     sets:'3 attempts',rir:'No Failure',      note:'Skill' },
+        { name:'Front Lever Rows',          sets:'3x5',       rir:'No Failure',      note:'Skill' },
+        { name:'Front Lever Negatives',     sets:'2x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Human Flag Support Hold',   sets:'2x20 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Vertical Pole Lean Hold',   sets:'2x20 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Windshield Wipers',         sets:'3x8',       rir:'No Failure',      note:'Core' },
+        { name:'Pullups',                   sets:'3xMax',     rir:'1–2 RIR',         note:'Strength' },
+        { name:'Dips',                      sets:'3xMax',     rir:'1–2 RIR',         note:'Strength' },
+        { name:'Ring Rows',                 sets:'3x10-12',   rir:'1–2 RIR',         note:'Strength' },
+      ]
+    },
+    {
+      day: 'Sunday', label: 'Home Skills',
+      exercises: [
+        { name:'Handstand Practice',        sets:'15 min',    rir:'No Failure',      note:'Skill' },
+        { name:'L-Sit Practice',            sets:'15 min',    rir:'No Failure',      note:'Skill' },
+        { name:'Frog Stand',                sets:'3 attempts',rir:'No Failure',      note:'Skill' },
+        { name:'Elbow Lever',               sets:'3 attempts',rir:'No Failure',      note:'Skill' },
+        { name:'Mobility Work',             sets:'20 min',    rir:'Controlled',      note:'Recovery' },
+        { name:'Walking',                   sets:'30-45 min', rir:'Controlled',      note:'Cardio' },
+      ]
+    },
+  ],
+  'B': [
+    {
+      day: 'Monday', label: 'Muscle-Up · Heavy Pull',
+      exercises: [
+        { name:'Scapular Pullups',          sets:'3x8',       rir:'No Failure',      note:'Skill' },
+        { name:'Weighted Pullups',          sets:'3xMax',     rir:'1–2 RIR',         note:'Strength' },
+        { name:'Band Assisted Muscle-Up',   sets:'3x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Explosive Pullups',         sets:'3x3-5',     rir:'No Failure',      note:'Skill' },
+        { name:'False Grip Hang',           sets:'3x20 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Cable Row',                 sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Straight Arm Pulldown',     sets:'3x10-12',   rir:'1–2 RIR',         note:'Strength' },
+        { name:'Strict Dumbbell Curl',      sets:'3x10-12',   rir:'Last Set Failure', note:'Biceps' },
+        { name:'Dead Bug',                  sets:'3x15',      rir:'No Failure',      note:'Core' },
+      ]
+    },
+    {
+      day: 'Tuesday', label: 'Handstand + Planche',
+      exercises: [
+        { name:'Wall Handstand',            sets:'3x45 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Freestanding Attempts',     sets:'10 min',    rir:'No Failure',      note:'Skill' },
+        { name:'Scapular Pushups',          sets:'3x12',      rir:'No Failure',      note:'Skill' },
+        { name:'Planche Lean',              sets:'3x20 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Tuck Planche Lift Attempts',sets:'3x5',       rir:'No Failure',      note:'Skill' },
+        { name:'Wall Side Walks',           sets:'3 rounds',  rir:'Controlled',      note:'Skill' },
+        { name:'Dumbbell Shoulder Press',   sets:'2x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Lateral Raise',             sets:'3x12-15',   rir:'Last Set Failure', note:'Shoulder' },
+        { name:'Side Plank',                sets:'3x30 sec',  rir:'No Failure',      note:'Core' },
+      ]
+    },
+    {
+      day: 'Wednesday', label: 'Legs + L-Sit',
+      exercises: [
+        { name:'Assisted Pistol Squat',     sets:'3x5',       rir:'No Failure',      note:'Skill' },
+        { name:'Negative Pistol Squat',     sets:'2x5',       rir:'Controlled',      note:'Skill' },
+        { name:'Assisted Sissy Squat',      sets:'3x10',      rir:'Controlled',      note:'Skill' },
+        { name:'L-Sit Hold',                sets:'3x5 sec',   rir:'No Failure',      note:'Core' },
+        { name:'Leg Press',                 sets:'3x10-15',   rir:'1–2 RIR',         note:'Strength' },
+        { name:'Bulgarian Split Squat',     sets:'3x8/leg',   rir:'1–2 RIR',         note:'Strength' },
+        { name:'Leg Extension',             sets:'3x12-15',   rir:'Last Set Failure', note:'Quads' },
+        { name:'Calf Raises',               sets:'2x75+',     rir:'Burn',            note:'Calves' },
+      ]
+    },
+    {
+      day: 'Thursday', label: 'Back Lever + Pull',
+      exercises: [
+        { name:'German Hang',               sets:'3x25 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Skin The Cat',              sets:'3x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Advanced Tuck Back Lever',  sets:'3 attempts',rir:'No Failure',      note:'Skill' },
+        { name:'Explosive Pullups',         sets:'2x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Lat Pulldown',              sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Chest Supported Row',       sets:'3x8-12',    rir:'1–2 RIR',         note:'Strength' },
+        { name:'Reverse Pec Deck',          sets:'3x12-15',   rir:'Last Set Failure', note:'Shoulder' },
+        { name:'Face Pull',                 sets:'3x12-15',   rir:'Last Set Failure', note:'Rear Delt' },
+        { name:'Cable Curl (Lengthened)',    sets:'3x10-12',   rir:'Last Set Failure', note:'Biceps' },
+        { name:'Crunches',                  sets:'3x20',      rir:'No Failure',      note:'Core' },
+        { name:'Plank',                     sets:'3x60 sec',  rir:'No Failure',      note:'Core' },
+      ]
+    },
+    {
+      day: 'Friday', label: 'Push Strength',
+      exercises: [
+        { name:'Weighted Dips',             sets:'3xMax',     rir:'1–2 RIR',         note:'Strength' },
+        { name:'Incline Bench Press',       sets:'3x8-12',    rir:'1–2 RIR',         note:'Chest' },
+        { name:'Dumbbell Shoulder Press',   sets:'3x8-12',    rir:'1–2 RIR',         note:'Shoulder' },
+        { name:'Cable Fly',                 sets:'3x12-15',   rir:'Last Set Failure', note:'Chest' },
+        { name:'Explosive Pushups',         sets:'3x6-10',    rir:'Controlled',      note:'Power' },
+        { name:'Overhead Tricep Extension', sets:'3x10-12',   rir:'Last Set Failure', note:'Triceps' },
+        { name:'Lying Leg Raises',          sets:'3x15',      rir:'No Failure',      note:'Core' },
+      ]
+    },
+    {
+      day: 'Saturday', label: 'Front Lever + Human Flag',
+      exercises: [
+        { name:'Front Lever Tuck Hold',     sets:'3 attempts',rir:'No Failure',      note:'Skill' },
+        { name:'Front Lever Rows',          sets:'3x5',       rir:'No Failure',      note:'Skill' },
+        { name:'Front Lever Negatives',     sets:'2x3',       rir:'No Failure',      note:'Skill' },
+        { name:'Human Flag Support Hold',   sets:'2x20 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Vertical Pole Lean Hold',   sets:'2x20 sec',  rir:'No Failure',      note:'Skill' },
+        { name:'Cable Woodchopper',         sets:'3x12/side', rir:'No Failure',      note:'Core' },
+        { name:'Pullups',                   sets:'3xMax',     rir:'1–2 RIR',         note:'Strength' },
+        { name:'Ring Rows',                 sets:'3x10-12',   rir:'1–2 RIR',         note:'Strength' },
+      ]
+    },
+    {
+      day: 'Sunday', label: 'Home Skills',
+      exercises: [
+        { name:'Handstand Practice',        sets:'15 min',    rir:'No Failure',      note:'Skill' },
+        { name:'L-Sit Practice',            sets:'15 min',    rir:'No Failure',      note:'Skill' },
+        { name:'Frog Stand',                sets:'3 attempts',rir:'No Failure',      note:'Skill' },
+        { name:'Elbow Lever',               sets:'3 attempts',rir:'No Failure',      note:'Skill' },
+        { name:'Mobility Work',             sets:'20 min',    rir:'Controlled',      note:'Recovery' },
+        { name:'Walking',                   sets:'30-45 min', rir:'Controlled',      note:'Cardio' },
+      ]
+    },
+  ]
+};
+
+// ════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════
+let state = {
+  week: null,
+  dayIdx: null,
+  exIdx: 0,
+  results: [],   // { status: 'done'|'skipped', log: [] }
+  currentLog: [],
+};
+
+// Progress storage
+function saveProgress(week, dayIdx, results) {
+  const key = `wp_${week}_${dayIdx}`;
+  localStorage.setItem(key, JSON.stringify(results));
+}
+function loadProgress(week, dayIdx) {
+  const key = `wp_${week}_${dayIdx}`;
+  const v = localStorage.getItem(key);
+  return v ? JSON.parse(v) : null;
+}
+function getDayCompletion(week, dayIdx) {
+  const res = loadProgress(week, dayIdx);
+  if (!res) return 0;
+  const total = PROGRAM[week][dayIdx].exercises.length;
+  const done  = res.filter(r => r.status === 'done').length;
+  return total > 0 ? done / total : 0;
+}
+
+// ════════════════════════════════════════════════════════
+//  RENDER HOME
+// ════════════════════════════════════════════════════════
+function renderHome() {
+  ['A','B'].forEach(week => {
+    const grid = document.getElementById(`week-${week.toLowerCase()}-grid`);
+    grid.innerHTML = '';
+    PROGRAM[week].forEach((dayData, idx) => {
+      const completion = getDayCompletion(week, idx);
+      const pct = Math.round(completion * 100);
+      const isDone = pct === 100;
+
+      const card = document.createElement('div');
+      card.className = 'day-card anim-fadeup';
+      card.style.animationDelay = `${idx * 0.05}s`;
+      card.innerHTML = `
+        ${isDone ? '<div class="day-done-badge">✓ Done</div>' : ''}
+        <div class="day-name">Week ${week} · ${dayData.day}</div>
+        <div class="day-title">${dayData.label}</div>
+        <div class="day-meta">
+          <span class="day-meta-pill">${dayData.exercises.length} exercises</span>
+          ${pct > 0 && !isDone ? `<span class="day-meta-pill" style="color:var(--accent2)">${pct}% done</span>` : ''}
+        </div>
+        <div class="day-progress-bar">
+          <div class="day-progress-fill" style="width:${pct}%"></div>
+        </div>
+      `;
+      card.onclick = () => startWorkout(week, idx);
+      grid.appendChild(card);
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════════
+//  WORKOUT FLOW
+// ════════════════════════════════════════════════════════
+function startWorkout(week, dayIdx) {
+  state.week   = week;
+  state.dayIdx = dayIdx;
+  state.exIdx  = 0;
+  state.results = PROGRAM[week][dayIdx].exercises.map(() => ({ status:'pending', log:[] }));
+  state.currentLog = [];
+  showScreen('workout-screen');
+  renderExercise();
+}
+
+function renderExercise() {
+  const dayData = PROGRAM[state.week][state.dayIdx];
+  const ex      = dayData.exercises[state.exIdx];
+  const total   = dayData.exercises.length;
+  const pct     = Math.round((state.exIdx / total) * 100);
+
+  // header
+  document.getElementById('wh-day').textContent    = `Week ${state.week} · ${dayData.day}`;
+  document.getElementById('wh-title').textContent  = dayData.label;
+  document.getElementById('wh-counter').textContent = `${state.exIdx + 1} / ${total}`;
+  document.getElementById('wh-bar').style.width    = pct + '%';
+  // number / name
+  document.getElementById('ex-number').textContent = String(state.exIdx + 1).padStart(2, '0');
+  document.getElementById('ex-name').textContent   = ex.name;
+
+  // tags
+  const tagsEl = document.getElementById('ex-tags');
+  tagsEl.innerHTML = '';
+  const tagClass = noteToTagClass(ex.note);
+  tagsEl.innerHTML = `<span class="tag ${tagClass}">${ex.note}</span>`;
+  if (ex.rir === '1–2 RIR')         tagsEl.innerHTML += `<span class="tag strength">Compounds</span>`;
+  if (ex.rir === 'Last Set Failure') tagsEl.innerHTML += `<span class="tag other">Last Set to Failure</span>`;
+  if (ex.rir === 'No Failure')       tagsEl.innerHTML += `<span class="tag skill">No Failure</span>`;
+  if (ex.rir === 'Controlled')       tagsEl.innerHTML += `<span class="tag core">Controlled</span>`;
+
+  // stats
+  document.getElementById('ex-sets').textContent = ex.sets;
+  document.getElementById('ex-rir').textContent  = ex.rir;
+  document.getElementById('ex-note').textContent = ex.note;
+
+  // tip
+  const tip = TIPS[ex.name];
+  const notesBox = document.getElementById('notes-box');
+  if (tip) {
+    notesBox.style.display = 'block';
+    document.getElementById('notes-text').textContent = tip;
+  } else {
+    notesBox.style.display = 'none';
+  }
+
+  // reset log inputs
+  state.currentLog = [];
+  document.getElementById('inp-sets').value = '';
+  document.getElementById('inp-reps').value = '';
+  document.getElementById('sets-log').innerHTML = '';
+
+  // animate
+  document.querySelector('.exercise-main').classList.remove('anim-fadeup');
+  void document.querySelector('.exercise-main').offsetWidth;
+  document.querySelector('.exercise-main').classList.add('anim-fadeup');
+}
+
+function noteToTagClass(note) {
+  const n = note.toLowerCase();
+  if (n === 'skill') return 'skill';
+  if (n === 'strength' || n === 'power') return 'strength';
+  if (n === 'core') return 'core';
+  return 'other';
+}
+
+function addSetLog() {
+  const sets = document.getElementById('inp-sets').value;
+  const reps = document.getElementById('inp-reps').value;
+  if (!sets && !reps) return;
+  const entry = `${sets || '?'}×${reps || '?'}`;
+  state.currentLog.push(entry);
+  const chip = document.createElement('span');
+  chip.className = 'log-set-chip anim-fadeup';
+  chip.textContent = entry;
+  document.getElementById('sets-log').appendChild(chip);
+  document.getElementById('inp-sets').value = '';
+  document.getElementById('inp-reps').value = '';
+}
+
+function completeExercise() {
+  state.results[state.exIdx] = { status:'done', log: [...state.currentLog] };
+  advanceExercise();
+}
+
+function skipExercise() {
+  state.results[state.exIdx] = { status:'skipped', log:[] };
+  advanceExercise();
+}
+
+function advanceExercise() {
+  const total = PROGRAM[state.week][state.dayIdx].exercises.length;
+  if (state.exIdx + 1 >= total) {
+    finishWorkout();
+  } else {
+    state.exIdx++;
+    renderExercise();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showAlternative() {
+  const ex  = PROGRAM[state.week][state.dayIdx].exercises[state.exIdx];
+  const alt = ALTERNATIVES[ex.name] || 'No alternative listed — try a regression of the same pattern.';
+  const nameEl = document.getElementById('ex-name');
+  const orig   = nameEl.textContent;
+  nameEl.textContent = alt;
+  nameEl.style.color  = 'var(--accent2)';
+  setTimeout(() => {
+    nameEl.textContent = orig;
+    nameEl.style.color  = '';
+  }, 3000);
+}
+
+// ════════════════════════════════════════════════════════
+//  SUMMARY
+// ════════════════════════════════════════════════════════
+function finishWorkout() {
+  saveProgress(state.week, state.dayIdx, state.results);
+  const dayData = PROGRAM[state.week][state.dayIdx];
+  const total   = state.results.length;
+  const done    = state.results.filter(r => r.status === 'done').length;
+  const skipped = state.results.filter(r => r.status === 'skipped').length;
+  const pct     = Math.round((done / total) * 100);
+
+  document.getElementById('sum-subtitle').textContent =
+    `Week ${state.week} · ${dayData.day} — ${dayData.label}`;
+  document.getElementById('sum-done').textContent    = done;
+  document.getElementById('sum-skipped').textContent = skipped;
+  document.getElementById('sum-total').textContent   = total;
+
+  // ring
+  const circ  = 2 * Math.PI * 58;
+  const offset = circ * (1 - pct / 100);
+  const ring   = document.getElementById('ring-fill');
+  ring.style.strokeDashoffset = circ;
+  document.getElementById('ring-pct').textContent = pct + '%';
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 200);
+
+  // list
+  const list = document.getElementById('sum-list');
+  list.innerHTML = '';
+  dayData.exercises.forEach((ex, i) => {
+    const r = state.results[i] || { status:'pending', log:[] };
+    const iconMap = { done:'✓', skipped:'⏭', pending:'○' };
+    const clsMap  = { done:'status-done', skipped:'status-skipped', pending:'status-pending' };
+    const row = document.createElement('div');
+    row.className = 'summary-ex-row anim-fadeup';
+    row.style.animationDelay = `${i * 0.04}s`;
+    row.innerHTML = `
+      <div class="summary-ex-status ${clsMap[r.status]}">${iconMap[r.status]}</div>
+      <div class="summary-ex-name">${ex.name}</div>
+      <div class="summary-ex-log">${r.log.length ? r.log.join(' · ') : ex.sets}</div>
+    `;
+    list.appendChild(row);
+  });
+
+  showScreen('summary-screen');
+}
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0 });
+}
+
+function goHome() {
+  renderHome();
+  showScreen('home-screen');
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+renderHome();
+</script>
+</body>
+</html>
